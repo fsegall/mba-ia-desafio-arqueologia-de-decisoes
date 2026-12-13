@@ -1,0 +1,39 @@
+@startuml horalis-c2
+!include <C4/C4_Container.puml>
+
+title Horalis — Diagrama de Containers (C2)
+
+Person(recepcao, "Recepção / Profissional")
+Person(paciente, "Paciente")
+System_Ext(app_paciente, "App do paciente", "Mobile, fora deste repositório")
+System_Ext(whatsapp, "WhatsApp Cloud API", "Meta")
+System_Ext(twilio, "Twilio", "SMS")
+System_Ext(sentry, "Sentry")
+
+System_Boundary(horalis, "Horalis") {
+    Container(nginx, "nginx", "nginx 1.27", "Reverse proxy / servidor web; serve assets estáticos e encaminha requisições PHP para a aplicação.")
+    Container(app, "Aplicação Horalis", "PHP 8.2, Laravel 10 (PHP-FPM)", "Painel Blade (sessão) e API REST /api/v1 (Sanctum). Concentra a lógica de domínio, tenancy e criptografia.")
+    Container(worker, "Worker", "PHP 8.2, Laravel Queue", "Consome a fila 'notificacoes' e dispara os lembretes via WhatsApp/SMS.")
+    Container(scheduler, "Scheduler", "PHP 8.2, Laravel Scheduler", "Executa 'php artisan schedule:work'; dispara o comando que seleciona e enfileira lembretes.")
+    ContainerDb(postgres, "Banco de dados", "PostgreSQL 16 (AWS RDS)", "Dados de todas as clínicas, em schema único, isolados por tenant_id.")
+    ContainerDb(redis, "Cache / Filas", "Redis 7 (AWS ElastiCache)", "Sessão HTTP do painel e fila de jobs ('notificacoes', 'default').")
+    Container(s3, "Armazenamento de anexos", "AWS S3", "Exames e documentos enviados pela recepção; acesso só por URL pré-assinada temporária.")
+}
+
+Rel(recepcao, nginx, "Usa o painel", "HTTPS")
+Rel(paciente, app_paciente, "Usa")
+Rel(app_paciente, nginx, "Consome a API", "HTTPS/JSON")
+Rel(nginx, app, "Encaminha requisições PHP", "FastCGI")
+Rel(app, postgres, "Lê e grava dados", "TCP/SQL (driver pgsql)")
+Rel(app, redis, "Lê/grava sessão HTTP", "TCP (protocolo Redis)")
+Rel(app, s3, "Envia/recupera anexos", "HTTPS (AWS SDK)")
+Rel(app, sentry, "Reporta erros", "HTTPS")
+Rel(scheduler, redis, "Enfileira jobs de lembrete", "TCP (protocolo Redis)")
+Rel(scheduler, postgres, "Lê agendamentos pendentes de lembrete", "TCP/SQL (driver pgsql)")
+Rel(worker, redis, "Consome a fila 'notificacoes'", "TCP (protocolo Redis)")
+Rel(worker, postgres, "Atualiza status do lembrete enviado", "TCP/SQL (driver pgsql)")
+Rel(worker, whatsapp, "Envia lembrete (canal principal)", "HTTPS/REST")
+Rel(worker, twilio, "Envia lembrete (fallback)", "HTTPS/REST")
+
+SHOW_LEGEND()
+@enduml

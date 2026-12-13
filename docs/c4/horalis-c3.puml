@@ -1,0 +1,49 @@
+@startuml horalis-c3
+!include <C4/C4_Component.puml>
+
+title Horalis — Diagrama de Componentes (C3) — container "Aplicação Horalis"
+
+Person(recepcao, "Recepção / Profissional")
+System_Ext(app_paciente, "App do paciente")
+System_Ext(whatsapp, "WhatsApp Cloud API")
+System_Ext(twilio, "Twilio")
+ContainerDb(postgres, "Banco de dados", "PostgreSQL")
+ContainerDb(redis, "Cache / Filas", "Redis")
+Container(s3, "Armazenamento de anexos", "AWS S3")
+
+Container_Boundary(app, "Aplicação Horalis") {
+    Component(web_controllers, "Controllers (painel)", "Laravel Controllers", "AgendaController, AgendamentoController, PacienteController, ProfissionalController, ListaEsperaController, AnexoController, Auth/LoginController.")
+    Component(api_controllers, "Controllers (API)", "Laravel Controllers, Api/V1", "AuthController, HorarioController, AgendamentoController.")
+    Component(tenancy, "Tenancy", "TenantContext, BelongsToTenant, TenantScope, IdentificarTenant", "Identifica a clínica da requisição (sessão ou token) e aplica o escopo global de isolamento por tenant_id.")
+    Component(agenda, "Agenda (domínio)", "Disponibilidade", "Calcula horários livres do profissional e impede sobreposição de agendamentos.")
+    Component(anexos, "Anexos", "ArmazenamentoAnexos", "Upload e download de anexos via S3, com URL pré-assinada de curta duração.")
+    Component(criptografia, "Criptografia", "HashCpf", "Calcula o hash HMAC de CPF usado para busca sem decriptar o valor em claro.")
+    Component(models, "Models", "Eloquent", "Agendamento, Paciente, Profissional, Servico, Disponibilidade, Bloqueio, Anexo, ListaEspera, User, Tenant.")
+    Component(lembretes, "Lembretes", "CanalLembrete, FabricaDeCanais, CanalComFallback, WhatsAppCloud, SmsTwilio", "Abstração de canal de lembrete, com fallback WhatsApp -> SMS.")
+    Component(jobs, "Jobs", "EnviarLembreteAgendamento", "Job de envio de um lembrete, despachado na fila 'notificacoes'.")
+    Component(events, "Events / Listeners", "AgendamentoStatusAlterado, RegistrarMudancaDeStatus, AvisarListaEspera", "Reage a mudanças de status de agendamento.")
+    Component(commands, "Console Commands", "EnfileirarLembretes, CriptografarDadosPacientes, RelatorioFaltas", "Comandos Artisan, acionados pelo container Scheduler.")
+}
+
+Rel(recepcao, web_controllers, "Usa", "HTTPS, sessão")
+Rel(app_paciente, api_controllers, "Usa", "HTTPS/JSON, Sanctum")
+Rel(web_controllers, tenancy, "Passa pelo middleware 'tenant'")
+Rel(api_controllers, tenancy, "Passa pelo middleware 'tenant'")
+Rel(web_controllers, agenda, "Consulta disponibilidade")
+Rel(web_controllers, anexos, "Envia/recupera anexo")
+Rel(web_controllers, models, "Lê e grava via Eloquent")
+Rel(api_controllers, models, "Lê e grava via Eloquent")
+Rel(models, criptografia, "Calcula cpf_hash (Paciente)")
+Rel(models, postgres, "Query via Eloquent", "SQL")
+Rel(anexos, s3, "Upload/download", "HTTPS")
+Rel(tenancy, postgres, "Resolve o tenant atual", "SQL")
+Rel(commands, jobs, "Despacha")
+Rel(jobs, redis, "Enfileira / é consumido", "protocolo Redis")
+Rel(jobs, lembretes, "Envia o lembrete via")
+Rel(lembretes, whatsapp, "Canal principal", "HTTPS/REST")
+Rel(lembretes, twilio, "Fallback", "HTTPS/REST")
+Rel(web_controllers, events, "Dispara AgendamentoStatusAlterado")
+Rel(events, lembretes, "AvisarListaEspera (hoje só loga, não envia)")
+
+SHOW_LEGEND()
+@enduml

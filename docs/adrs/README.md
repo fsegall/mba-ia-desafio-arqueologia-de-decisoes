@@ -21,8 +21,7 @@ como tal.
 | 007 | Anexos em S3 e sessão em Redis | Accepted | 2021-08-10 | [ADR-007](ADR-007-anexos-em-s3-e-sessao-em-redis.md) |
 | 008 | Criptografia de campo para `cpf` e `notas_clinicas` | Accepted | 2022-05-04 | [ADR-008](ADR-008-criptografia-de-campo-para-cpf-e-notas-clinicas.md) |
 | 009 | Schema único com `tenant_id` e escopo global | Accepted | 2022-05-20 | [ADR-009](ADR-009-schema-unico-com-tenant-id-e-escopo-global.md) |
-| 010 | Busca com Scout + Meilisearch (testada e revertida) | Rejected | 2023-05-09 | [ADR-010](ADR-010-busca-com-scout-e-meilisearch-revertida.md) |
-| 011 | WhatsApp via Cloud API como canal principal | Accepted | 2023-09-12 | [ADR-011](ADR-011-whatsapp-via-cloud-api-como-canal-principal.md) |
+| 010 | WhatsApp via Cloud API como canal principal | Accepted | 2023-09-12 | [ADR-010](ADR-010-whatsapp-via-cloud-api-como-canal-principal.md) |
 
 ## Grafo de relações
 
@@ -37,13 +36,12 @@ flowchart TD
     ADR007["ADR-007<br/>Anexos S3 + sessão Redis"]
     ADR008["ADR-008<br/>Criptografia de campo"]
     ADR009["ADR-009<br/>Schema único + tenant_id"]
-    ADR010["ADR-010<br/>Scout + Meilisearch<br/>(Rejected)"]
-    ADR011["ADR-011<br/>WhatsApp Cloud API"]
+    ADR010["ADR-010<br/>WhatsApp Cloud API"]
 
     ADR009 -- supersedes --> ADR002
     ADR009 -- depends on --> ADR008
     ADR007 -- depends on --> ADR006
-    ADR011 -- relates to --> ADR004
+    ADR010 -- amends --> ADR004
 ```
 
 Cada seta corresponde a uma relação declarada nos metadados das duas ADRs do
@@ -54,8 +52,26 @@ diagrama.
 ## Candidatos avaliados que não pediram ADR
 
 Pela regra dos 3 Es (a decisão precisa ser **estrutural**, **evidente** e
-**estável** para justificar uma ADR), os quatro casos abaixo foram
+**estável** para justificar uma ADR), os cinco casos abaixo foram
 identificados no histórico e descartados como candidatos:
+
+- **Busca de pacientes com Laravel Scout + Meilisearch — testada e
+  revertida** (2023-05-09 a 2023-06-06). Evidência: commits de feature
+  `a08461f` ("feat: busca de pacientes com scout (poc)"), `0494bd3` ("chore:
+  meilisearch no compose"), `8629f57` ("feat: indexa pacientes no
+  meilisearch"), revertidos individualmente por `a9de541`, `307e564`,
+  `c99efbb` (2023-06-06); rastro `contexto/slack/geral.md` (2023-05-09 a
+  2023-06-07, Rafael Lima define de antemão "ok, mas é teste. duas semanas e
+  a gente decide.", e depois do teste, "não compensou" — Meilisearch exigia
+  manutenção própria, inclusive um incidente real de índice desatualizado em
+  2023-05-24, sem ganho proporcional de qualidade de busca no volume então
+  atual). **Falha o "E" de estável**: foi um experimento com prazo e
+  critério de corte definidos antes de começar, testado por duas semanas e
+  revertido por decisão coletiva — não chegou a moldar de forma duradoura o
+  sistema; o código atual não tem rastro de Scout/Meilisearch (ver
+  [ADR-009](ADR-009-schema-unico-com-tenant-id-e-escopo-global.md) e
+  `docs/HLD.md` para como a busca de pacientes é feita hoje, direto no
+  banco).
 
 - **Troca do formatador de código: `php-cs-fixer` → Pint** (2023-01-10).
   Evidência: commits `d179407` ("chore: troca php-cs-fixer pelo pint") e

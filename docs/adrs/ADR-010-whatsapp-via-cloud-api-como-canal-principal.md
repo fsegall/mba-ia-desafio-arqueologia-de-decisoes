@@ -1,4 +1,4 @@
-# ADR-011: WhatsApp via Cloud API direta como canal principal (SMS como fallback)
+# ADR-010: WhatsApp via Cloud API direta como canal principal (SMS como fallback)
 
 - **Status:** Accepted
 - **Data:** 2023-09-12
@@ -64,5 +64,5 @@ de uma cadeia que tenta WhatsApp e cai para SMS.
 
 ## Relacionamentos
 
-- **Relates to** [ADR-004 — Interface `CanalLembrete` com SMS via Twilio](ADR-004-canal-de-lembrete-abstrato-com-sms-via-twilio.md)
-  (reaproveita a interface criada nessa decisão).
+- **Amends** [ADR-004 — Interface `CanalLembrete` com SMS via Twilio](ADR-004-canal-de-lembrete-abstrato-com-sms-via-twilio.md)
+  (reaproveita a interface criada nessa decisão, mas muda o canal principal de SMS para WhatsApp, com SMS passando a fallback).

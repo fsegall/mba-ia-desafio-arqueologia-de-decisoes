@@ -70,7 +70,7 @@ existem como containers separados: `app`, `worker`, `scheduler`, `nginx`,
   `LogCanal` (usado em dev/teste); `CanalComFallback` encadeia WhatsApp→SMS;
   `FabricaDeCanais` resolve a implementação pela configuração
   ([ADR-004](adrs/ADR-004-canal-de-lembrete-abstrato-com-sms-via-twilio.md),
-  [ADR-011](adrs/ADR-011-whatsapp-via-cloud-api-como-canal-principal.md)).
+  [ADR-010](adrs/ADR-010-whatsapp-via-cloud-api-como-canal-principal.md)).
 - **`app/Jobs`** — `EnviarLembreteAgendamento`, despachado na fila
   `notificacoes`
   ([ADR-003](adrs/ADR-003-fila-redis-para-lembretes.md)).
@@ -127,8 +127,9 @@ guarda um HMAC-SHA256 do CPF para permitir busca sem decriptar
 
 A busca de pacientes por nome é feita diretamente no banco (sem motor de
 busca dedicado) — um experimento com Laravel Scout + Meilisearch foi testado
-e revertido em 2023
-([ADR-010](adrs/ADR-010-busca-com-scout-e-meilisearch-revertida.md)).
+e revertido em 2023 (não é matéria de ADR própria por ter sido revertido;
+ver o caso nos candidatos descartados de
+[`docs/adrs/README.md`](adrs/README.md#candidatos-avaliados-que-não-pediram-adr)).
 
 ## 6. Interfaces públicas
 

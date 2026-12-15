@@ -21,7 +21,7 @@ contínua. Papel dele ao longo da entrega:
   não por memória do modelo.
 - Explorar o código do HEAD (models, migrations, controllers, config,
   `docker-compose.yml`) para o HLD e, na próxima etapa, o C4.
-- Redigir o rascunho intermediário, as 11 ADRs, o índice e o HLD — sempre a
+- Redigir o rascunho intermediário, as 10 ADRs, o índice e o HLD — sempre a
   partir de citação explícita de fonte, nunca de inferência apresentada como
   fato.
 
@@ -54,7 +54,7 @@ que eu não tivesse pedido explicitamente para ler.
    `git log main -- <caminho>`) **antes** de redigir — não depois.
 9. Decisão de particionamento: quais decisões correlatas viram uma ADR só e
    quais ficam separadas (ver `docs/adrs/mapeamento-decisoes-rascunho.md`).
-10. Redação das 11 ADRs, do índice (`docs/adrs/README.md`) e do HLD
+10. Redação das 10 ADRs, do índice (`docs/adrs/README.md`) e do HLD
     (`docs/HLD.md`), nessa ordem.
 
 ### Um exemplo de como a investigação aprofundou por causa de pergunta, não de plano
@@ -107,9 +107,11 @@ da clínica, em vez de tratar as nove tabelas com a trait como uma categoria
 homogênea.
 
 **2. Citação de commit comprimida demais para a reversão do Scout +
-Meilisearch.** No rascunho inicial, a evidência da
-[ADR-010](docs/adrs/ADR-010-busca-com-scout-e-meilisearch-revertida.md)
-estava anotada como `a08461f ... c99efbb (reverts)` — uma faixa abreviada
+Meilisearch.** No rascunho inicial, a evidência do caso Scout + Meilisearch
+(então redigido como ADR-010; hoje nos candidatos descartados de
+[`docs/adrs/README.md`](docs/adrs/README.md#candidatos-avaliados-que-não-pediram-adr)
+— ver "Revisão pós-avaliação" abaixo) estava anotada como
+`a08461f ... c99efbb (reverts)` — uma faixa abreviada
 que sugeria um intervalo contínuo. Ao rodar a verificação sistemática de
 hashes (ver prompt acima) e, antes disso, ao re-conferir a janela de datas
 com `git log --oneline --since=2023-05-01 --until=2023-06-10 -i --grep="scout\|meilisearch\|busca" --all`,
@@ -117,8 +119,30 @@ apareceram seis commits distintos: três de feature (`a08461f`, `0494bd3`,
 `8629f57`) e três reverts individuais correspondentes (`a9de541`,
 `307e564`, `c99efbb`) — batendo exatamente com a frase do Slack "revertido:
 três reverts na main", que a citação comprimida tinha deixado de refletir.
-Correção: o rascunho e a ADR-010 passaram a citar os seis hashes
+Correção: o rascunho e, na época, a ADR-010 passaram a citar os seis hashes
 explicitamente, em vez da faixa abreviada.
+
+## Revisão pós-avaliação (2026-12-15)
+
+Feedback do avaliador: a ADR-010 (Scout + Meilisearch) registrava uma
+decisão testada e revertida — não é matéria de ADR, já que a regra dos 3 Es
+exige estabilidade, e o experimento foi desenhado desde o início como
+reversível (prazo e critério de corte definidos antes de rodar) e de fato
+revertido. Além disso, a relação entre a ADR-004 (SMS) e a então ADR-011
+(WhatsApp) estava registrada como "Relates to" nos dois lados, quando na
+prática a decisão do WhatsApp **emenda** a decisão do SMS (muda o canal
+principal de SMS para WhatsApp, com SMS passando a fallback).
+
+Ajustes feitos:
+- ADR-010 (Scout + Meilisearch) removida; o caso passou para os candidatos
+  descartados de `docs/adrs/README.md`, com a justificativa pelo "E" que
+  falha (estável — foi um experimento com prazo e critério de corte
+  definidos de antemão, testado e revertido).
+- A ADR do WhatsApp foi renumerada de ADR-011 para ADR-010 (preenchendo a
+  lacuna); o arquivo, o índice, o grafo de relações (Mermaid), o HLD e este
+  README foram atualizados para refletir a nova numeração.
+- A relação entre ADR-004 e a ADR-010 (WhatsApp) passou de "Relates to" (nos
+  dois lados) para "Amends" (na ADR-010) / "Amended by" (na ADR-004).
 
 ## Onde está cada parte da entrega
 
@@ -126,9 +150,9 @@ Ordem sugerida de leitura:
 
 1. **Este README** — o processo.
 2. [`docs/adrs/README.md`](docs/adrs/README.md) — índice, linha do tempo,
-   grafo de relações (Mermaid) e os 4 candidatos que não pediram ADR.
+   grafo de relações (Mermaid) e os 5 candidatos que não pediram ADR.
 3. [`docs/adrs/ADR-001-...md`](docs/adrs/ADR-001-monolito-php-laravel-com-blade.md)
-   a [`ADR-011`](docs/adrs/ADR-011-whatsapp-via-cloud-api-como-canal-principal.md)
+   a [`ADR-010`](docs/adrs/ADR-010-whatsapp-via-cloud-api-como-canal-principal.md)
    — as decisões em si, em ordem cronológica.
 4. [`docs/adrs/mapeamento-decisoes-rascunho.md`](docs/adrs/mapeamento-decisoes-rascunho.md)
    — artefato intermediário (não é ADR); mostra o processo de cruzamento de

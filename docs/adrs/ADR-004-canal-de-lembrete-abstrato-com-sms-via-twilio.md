@@ -40,7 +40,7 @@ uma terceira implementação futura ("quando vier whatsapp é só mais uma").
   depois, entrou "como mais uma implementação do `CanalLembrete`, com uma
   cadeia que tenta o whatsapp e cai pro sms. quase não mexemos no job"
   (Marcos Teixeira, 2023-09-12). Juliana Prado resumiu: "a interface de 2020
-  se pagou". Ver [ADR-011](ADR-011-whatsapp-via-cloud-api-como-canal-principal.md).
+  se pagou". Ver [ADR-010](ADR-010-whatsapp-via-cloud-api-como-canal-principal.md).
 
 ### Negativas
 
@@ -57,5 +57,5 @@ uma terceira implementação futura ("quando vier whatsapp é só mais uma").
 
 ## Relacionamentos
 
-- **Relates to** [ADR-011 — WhatsApp via Cloud API como canal principal](ADR-011-whatsapp-via-cloud-api-como-canal-principal.md)
-  (reaproveita esta interface).
+- **Amended by** [ADR-010 — WhatsApp via Cloud API como canal principal](ADR-010-whatsapp-via-cloud-api-como-canal-principal.md)
+  (reaproveita esta interface, mas muda o canal principal de SMS para WhatsApp, com SMS passando a fallback).

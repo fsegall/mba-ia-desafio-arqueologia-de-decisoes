@@ -24,12 +24,15 @@ sessão.
 
 ## Opções consideradas
 
-Nenhuma alternativa de tecnologia foi discutida abertamente como opções
-concorrentes — Rafael propôs a solução já resolvendo as duas pontas de uma
-vez, como resposta direta ao diagnóstico de Juliana. A única alternativa
-registrada foi continuar com as duas instâncias sem corrigir, descartada de
-imediato: a segunda instância foi removida do balanceador ("tira a segunda
-instância por enquanto") até a correção ficar pronta.
+**Needs Input** — nenhuma fonte registra alternativa de tecnologia discutida
+abertamente como opção concorrente a S3 (outro armazenamento de objeto) ou a
+Redis (outro backend de sessão); Rafael propôs a solução já resolvendo as
+duas pontas de uma vez, como resposta direta ao diagnóstico de Juliana, sem
+contrapor opções registradas. A única alternativa de fato registrada foi
+continuar com as duas instâncias sem corrigir, descartada de imediato: a
+segunda instância foi removida do balanceador ("tira a segunda instância por
+enquanto") até a correção ficar pronta — mas isso é uma medida provisória de
+contenção, não uma alternativa de arquitetura concorrente à escolha final.
 
 ## Decisão
 
@@ -65,6 +68,18 @@ condição para voltar a rodar mais de uma instância da aplicação.
   s3"), `4e96d46` (2021-08-17, "feat: sessões no redis").
 - Arquivos: `app/Anexos/ArmazenamentoAnexos.php`, `config/session.php`.
 - Rastro: `contexto/slack/arquitetura.md` (2021-08-10 a 2021-08-19).
+
+## Needs Input
+
+- **Alternativas de armazenamento de anexo** — se outro armazenamento além do
+  S3 chegou a ser considerado (ex.: outro provedor de object storage, ou
+  mesmo um NFS/volume compartilhado entre instâncias) não há registro nas
+  fontes disponíveis.
+- **Alternativas de backend de sessão** — se outro backend além do Redis foi
+  cogitado (ex.: Memcached, ou sessão no próprio Postgres) também não consta
+  em nenhuma fonte; Redis pode ter sido escolhido só por já existir a conexão
+  do ElastiCache, mas essa justificativa não está registrada explicitamente,
+  é inferência.
 
 ## Relacionamentos
 
